@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-11-25T22:03:26.408Z",
+  "fetchedAt": "2026-11-28T20:40:26.737Z",
   "followers": 12,
   "following": 19,
-  "likes": 104,
+  "likes": 105,
   "downloads": 189,
-  "collections": 268,
+  "collections": 270,
   "designCount": 2,
   "models": [
     {
@@ -19,7 +19,7 @@
       "title": "Elden Ring Prophet Bell",
       "url": "https://makerworld.com/en/models/1853138",
       "coverUrl": "https://makerworld.bblmw.com/makerworld/model/US1e264f49b5f78f/design/2025-10-03_7192008b9259c8.webp",
-      "likes": 23,
+      "likes": 24,
       "downloads": 31,
       "prints": 9
     }
