@@ -44,7 +44,7 @@ export default function ResumeBanner() {
       <div className={styles.header}>
         <div>
           <h1 className={styles.name}>{PROFILE.name}</h1>
-          <p className={styles.tagline}>System Administrator &middot; Logan, UT (Ready to Relocate)</p>
+          <p className={styles.tagline}>Systems Administrator &middot; Logan, UT</p>
           <p className={styles.links}>
             <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">{PROFILE.linkedin.replace('https://www.', '')}</a>
             {' · '}

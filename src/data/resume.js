@@ -5,15 +5,15 @@
 
 export const PROFILE = {
   name: 'Jaymes Bunce',
-  headline: 'System Administrator | Linux, Google Workspace, Networking, Automation',
-  location: 'Logan, UT (Ready to Relocate)',
+  headline: 'Systems Administrator | Ansible, Linux, Windows, Networking, AI',
+  location: 'Logan, UT',
   linkedin: 'https://www.linkedin.com/in/jaymes-bunce',
   site: 'https://www.jaymesbunce.com',
   summary:
-    'System Administrator with 6+ years at Conservice supporting 3,000+ users across Linux, Windows and Mac, ' +
-    'networking, Google Workspace and Microsoft 365, and automation (Ansible, PowerShell, Docker). Google Workspace ' +
-    'Administrator certified. Replaces manual work with automation: SSL issuance for 50+ servers, audits cut from ' +
-    '3 days to 1. Looking to bring that to a growing IT team.',
+    'Systems administrator with 6+ years at Conservice. In 2026 led the move from OpenVPN to a self-hosted NetBird VPN, ' +
+    'and moved firewalls from pfSense to OPNsense and about 2,900 workstations from KACE to NinjaOne. Automates with ' +
+    'Ansible, PowerShell and Python, including nightly certificate deployment to about 120 servers, and builds AI tooling ' +
+    'for operations.',
 }
 
 export const EDUCATION = [
@@ -25,13 +25,13 @@ export const EXPERIENCE = [
     company: 'Conservice', location: 'Logan, Utah', role: 'System Administrator II',
     dates: 'June 2022 - Present',
     bullets: [
-      'Administer Google Workspace for 3,000+ users: Single Sign-On for 20+ services, email routing for 5+ departments, and Proofpoint filtering of 4 million+ monthly emails.',
-      'Run OpenVPN for 1,800+ remote staff across 4 regions and deploy firewalls that cut unauthorized access.',
-      'Automate IT processes with Ansible and PowerShell, cutting audits from 3 days to 1.',
-      'Replaced a manual SSL process with automation that issues real-time certificates for 50+ servers.',
-      'Implemented Zabbix, Uptime Kuma and PagerDuty monitoring to cut incident response times.',
-      'Maintain Linux servers and Docker environments (26+ services), keeping them reliable and patched.',
-      'Administer WebTitan filtering on 2,800+ devices to block malicious and unsafe sites.',
+      'Led the replacement of a 14-server OpenVPN fleet with a self-hosted NetBird VPN (Duo SSO, group-based access); policy in Git with a daily drift check and ring patching.',
+      'Moved site firewalls from pfSense to OPNsense; added Duo MFA to admin logins and an Ansible sync.',
+      'Moved about 2,900 workstations from KACE to NinjaOne, including 50+ ported scripts, a 62-app self-service tray and NinjaKit, a USB laptop build kit.',
+      'Automated certificate deployment to about 120 Linux and Windows servers with Ansible, Semaphore and Let\'s Encrypt.',
+      'Rebuilt PagerDuty on-call and moved 21 services onto one escalation policy; run Zabbix monitoring for certificates, VPN health and firewalls.',
+      'Built MCP servers and Claude Code skills that give AI agents read access to infrastructure.',
+      'Administer Google Workspace for 6,400+ accounts and maintain the team\'s Electron/TypeScript admin console.',
       'Manage 30+ Ubiquiti access points across 4 buildings.',
     ],
   },
@@ -39,30 +39,29 @@ export const EXPERIENCE = [
     company: 'Conservice', location: 'Logan, Utah', role: 'IT Help Desk',
     dates: 'January 2022 - June 2022',
     bullets: [
-      'Provided Tier 1-2 support for 3,000+ local and remote employees, resolving hardware and software issues within 1 hour, and assisted with Google Workspace and Microsoft 365 administration.',
-      'Scripted computer formatting in KACE, cutting the average format time by 1 hour.',
-      'Built a Wiki.js knowledge base for troubleshooting procedures, reducing training time for new hires.',
-      'Created a PowerShell toolkit of repetitive fixes that let the team resolve tickets faster.',
+      'Provided Tier 1-2 support for about 5,000 employees on Windows, macOS and Google Workspace, resolving issues within 1 hour.',
+      'Built a Wiki.js knowledge base for the help desk team.',
+      'Wrote a PowerShell toolkit of common fixes that grew into the team\'s admin console.',
     ],
   },
   {
     company: 'Conservice', location: 'Logan, Utah', role: 'Electronic Data Exchange: Processor, Manager, Setup Specialist',
     dates: 'January 2020 - January 2022',
     bullets: [
-      'Coordinated with ~170 clients to configure and troubleshoot electronic data exchange systems.',
-      'Set up 150-200 properties per month in the internal system to process utility charges, meeting contracted deadlines.',
-      'Covered other team members\' portfolios during time off and trained a new employee to take over mine.',
+      'Processed and set up electronic utility data for about 170 clients, adding 150-200 properties a month.',
+      'Covered other specialists\' portfolios during absences and trained my replacement before moving to IT.',
     ],
   },
 ]
 
 export const SKILLS = [
-  { group: 'Systems', items: ['Linux Administration', 'Windows Server', 'Active Directory', 'Proxmox', 'VMware vSphere', 'Docker', 'LXC', 'Ubuntu', 'KACE', 'PDQ Deploy', 'pfSense', 'OPNsense', 'Unifi Network Manager'] },
-  { group: 'Networking', items: ['Firewall Administration', 'OpenVPN', 'DNS', 'DHCP', 'SSL', 'Netbird', 'VPN', 'Ubiquiti', 'VNC'] },
-  { group: 'Cloud / Email', items: ['Google Workspace', 'Office 365', 'Mailgun', 'Proofpoint', 'GAM', 'Email Routing/Management'] },
-  { group: 'Automation', items: ['Ansible', 'PowerShell', 'AWX', 'Bash', 'Python', 'Rsync', 'Cron jobs'] },
-  { group: 'Monitoring', items: ['Zabbix', 'Uptime Kuma', 'PagerDuty', 'Prometheus', 'Grafana'] },
-  { group: 'AI Tooling', items: ['Claude', 'Claude Code', 'MCP', 'Cowork', 'Gemini'] },
+  { group: 'Systems', items: ['Linux (Ubuntu, Debian)', 'Windows Server', 'Active Directory', 'Proxmox', 'VMware vSphere', 'Docker'] },
+  { group: 'Networking', items: ['OPNsense', 'pfSense', 'NetBird', 'WireGuard', 'OpenVPN', 'IPsec', 'DNS', 'DHCP (Kea)', 'VLANs', 'Ubiquiti', 'UniFi'] },
+  { group: 'Automation', items: ['Ansible (Semaphore)', 'PowerShell', 'Python', 'Bash', 'Git', 'Let\'s Encrypt (certbot)'] },
+  { group: 'Endpoint', items: ['NinjaOne', 'KACE', 'Jamf', 'WinPE and DISM imaging', 'PDQ Deploy'] },
+  { group: 'Identity and email', items: ['Google Workspace (GAM, Vault)', 'Microsoft 365', 'Entra ID', 'Microsoft Graph', 'Duo SSO and MFA', 'Proofpoint'] },
+  { group: 'Monitoring', items: ['Zabbix', 'Uptime Kuma', 'PagerDuty', 'Graylog', 'Grafana', 'Prometheus'] },
+  { group: 'Development and AI', items: ['TypeScript', 'Electron', 'Claude Code', 'MCP servers'] },
 ]
 
 export const CERTIFICATIONS = [
