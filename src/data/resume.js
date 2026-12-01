@@ -31,7 +31,7 @@ export const EXPERIENCE = [
       'Automated certificate deployment to about 120 Linux and Windows servers with Ansible, Semaphore and Let\'s Encrypt.',
       'Rebuilt PagerDuty on-call and moved 21 services onto one escalation policy; run Zabbix monitoring for certificates, VPN health and firewalls.',
       'Built MCP servers and Claude Code skills that give AI agents read access to infrastructure.',
-      'Administer Google Workspace for 6,400+ accounts and maintain the team\'s Electron/TypeScript admin console.',
+      'Administer Google Workspace for 6,400+ accounts, with Proofpoint filtering about 198 million inbound messages a month, and maintain the team\'s admin console (Electron, TypeScript).',
       'Manage 30+ Ubiquiti access points across 4 buildings.',
     ],
   },
