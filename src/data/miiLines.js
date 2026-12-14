@@ -14,6 +14,8 @@ export const OPENERS = {
   news: { say: 'Extra, extra!', act: 'wave' },
   dolos21: { say: 'Ooh, mysterious.', act: 'shrug' },
   'app-manager': { say: 'Apps, apps, apps.', act: 'clap' },
+  voidside: { say: 'Lights down!', act: 'lookAround' },
+  'linux-tv': { say: 'What\'s on?', act: 'wave' },
   'photo-channel': { say: 'Say cheese!', act: 'cheer' },
 }
 

@@ -33,6 +33,8 @@ export const NAMED_CHANNELS = [
   { id: 'news',           label: 'News',              sprite: `${base}wii/sprites/channel-news.svg`,       page: 0, slot: 17 },
   { id: 'dolos21',        label: 'Dolos://21',        sprite: `${base}wii/sprites/channel-dolos21.svg`,    page: 0, slot: 15 },
   { id: 'app-manager',   label: 'App Manager',       sprite: `${base}wii/sprites/channel-appmanager.svg`, page: 0, slot: 16 },
+  { id: 'voidside',      label: 'Voidside',          sprite: `${base}wii/sprites/channel-voidside.svg`,   page: 0, slot: 16 },
+  { id: 'linux-tv',      label: 'Linux TV',          sprite: `${base}wii/sprites/channel-linuxtv.svg`,    page: 0, slot: 16 },
 ]
 
 // Dormant until there's at least one image in src/photos/.

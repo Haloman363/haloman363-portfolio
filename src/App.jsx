@@ -205,6 +205,26 @@ export default function App() {
         cta="Open website ↗"
       />
     )
+    if (channelId === 'voidside') return (
+      <ArtifactBanner
+        title="Voidside"
+        sub="Automatically dims your other monitors while you play fullscreen"
+        href="https://voidside.haloman.meme"
+        bg="#151121"
+        accent="#b9a2ff"
+        cta="Open website ↗"
+      />
+    )
+    if (channelId === 'linux-tv') return (
+      <ArtifactBanner
+        title="Linux TV"
+        sub="Turns a mini PC into a TV box for streaming, game streaming and emulation (early build)"
+        href="https://tv.haloman.meme"
+        bg="#10233f"
+        accent="#5ac8e8"
+        cta="Open website ↗"
+      />
+    )
     return null
   }
 
