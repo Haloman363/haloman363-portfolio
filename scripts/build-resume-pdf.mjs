@@ -11,7 +11,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const link = (href, text) => (href ? `<a href="${esc(href)}">${esc(text)}</a>` : esc(text))
 const groups = (list, key) => list.map((g) => `<div class="g"><b>${esc(g[key])}:</b> ${esc(g.items.join(', '))}</div>`).join('')
 const CERT_GROUPS = [
-  ['Google Workspace', (c) => c.name.startsWith('Google Workspace')],
+  ['Google Workspace', (c) => c.name.includes('Google Workspace')],
+  ['Google Cloud', (c) => c.name.includes('Google Cloud')],
   ['Google AI', (c) => c.issuer === 'Google'],
   ['Anthropic', (c) => c.issuer === 'Anthropic'],
   ['TestOut', () => true],
@@ -21,7 +22,7 @@ const certs = () => {
   return CERT_GROUPS.map(([label, test]) => {
     const mine = left.filter(test)
     mine.forEach((c) => left.splice(left.indexOf(c), 1))
-    return mine.length ? `<div class="g"><b>${label}:</b> ${mine.map((c) => link(c.url, c.name.replace(/^(Google Workspace|Claude Academy:) /, '')) + ` (${esc(c.date)})`).join('; ')}</div>` : ''
+    return mine.length ? `<div class="g"><b>${label}:</b> ${mine.map((c, i) => link(c.url, c.name.replace(/^(Google Workspace|Claude Academy:) /, '')) + (mine[i + 1]?.date === c.date ? '' : ` (${esc(c.date)})`)).join('; ')}</div>` : ''
   }).join('')
 }
 
