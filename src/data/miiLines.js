@@ -16,6 +16,7 @@ export const OPENERS = {
   'app-manager': { say: 'Apps, apps, apps.', act: 'clap' },
   voidside: { say: 'Lights down!', act: 'lookAround' },
   'linux-tv': { say: 'What\'s on?', act: 'wave' },
+  mixdial: { say: 'Turn it up!', act: 'clap' },
   'photo-channel': { say: 'Say cheese!', act: 'cheer' },
 }
 

@@ -225,6 +225,16 @@ export default function App() {
         cta="Open website ↗"
       />
     )
+    if (channelId === 'mixdial') return (
+      <ArtifactBanner
+        title="MixDial"
+        sub="Makes the SteelSeries Arctis Nova 7 ChatMix dial work on Linux"
+        href="https://mixdial.haloman.meme"
+        bg="#141621"
+        accent="#2ee6a6"
+        cta="Open website ↗"
+      />
+    )
     return null
   }
 
