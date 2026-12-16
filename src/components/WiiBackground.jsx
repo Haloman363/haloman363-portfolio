@@ -12,77 +12,69 @@ function makestar(w, h) {
   }
 }
 
+// The sky and nebulae never change, so paint them once per size and blit them each frame.
+function paintSky(w, h) {
+  const sky = document.createElement('canvas')
+  sky.width = w
+  sky.height = h
+  const ctx = sky.getContext('2d')
+  const glow = (x, y, inner, outer, stops) => {
+    const g = ctx.createRadialGradient(x, y, 0, inner, outer[0], outer[1])
+    stops.forEach(([at, color]) => g.addColorStop(at, color))
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+  }
+  glow(w * 0.5, h * 0.4, w * 0.5, [h * 0.5, Math.max(w, h) * 0.8], [[0, '#0d1b3e'], [0.5, '#060d24'], [1, '#020510']])
+  glow(w * 0.3, h * 0.3, w * 0.3, [h * 0.3, w * 0.35], [[0, 'rgba(80,40,160,0.08)'], [1, 'rgba(80,40,160,0)']])
+  glow(w * 0.75, h * 0.6, w * 0.75, [h * 0.6, w * 0.3], [[0, 'rgba(20,80,160,0.07)'], [1, 'rgba(20,80,160,0)']])
+  return sky
+}
+
 export default function WiiBackground({ darkMode }) {
   const canvasRef = useRef(null)
-  const darkRef = useRef(darkMode)
 
+  // Only the dark starfield draws; light mode is pure CSS and costs nothing here.
   useEffect(() => {
-    darkRef.current = darkMode
-  }, [darkMode])
-
-  useEffect(() => {
+    if (!darkMode) return undefined
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
-    let raf
-    let stars = []
-    let t = 0
+    let raf, sky, stars
+    let last = 0
 
-    function resize() {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-      stars = Array.from({ length: 180 }, () => makestar(canvas.width, canvas.height))
+    function draw(now) {
+      raf = requestAnimationFrame(draw)
+      if (now - last < 32) return // ~30fps is plenty for a slow twinkle
+      last = now
+      const t = now * 0.06
+      ctx.drawImage(sky, 0, 0)
+      ctx.fillStyle = '#fff'
+      for (const s of stars) {
+        ctx.globalAlpha = s.alpha * (0.6 + 0.4 * Math.sin(t * s.twinkleSpeed + s.twinkleOffset))
+        ctx.beginPath()
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
     }
 
-    function draw() {
-      const { width: w, height: h } = canvas
-      t += 1
-
-      if (darkRef.current) {
-        // Starfield: deep space gradient
-        const grad = ctx.createRadialGradient(w * 0.5, h * 0.4, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.8)
-        grad.addColorStop(0, '#0d1b3e')
-        grad.addColorStop(0.5, '#060d24')
-        grad.addColorStop(1, '#020510')
-        ctx.fillStyle = grad
-        ctx.fillRect(0, 0, w, h)
-
-        // Nebula wisps
-        const nebula = ctx.createRadialGradient(w * 0.3, h * 0.3, 0, w * 0.3, h * 0.3, w * 0.35)
-        nebula.addColorStop(0, 'rgba(80,40,160,0.08)')
-        nebula.addColorStop(1, 'rgba(80,40,160,0)')
-        ctx.fillStyle = nebula
-        ctx.fillRect(0, 0, w, h)
-
-        const nebula2 = ctx.createRadialGradient(w * 0.75, h * 0.6, 0, w * 0.75, h * 0.6, w * 0.3)
-        nebula2.addColorStop(0, 'rgba(20,80,160,0.07)')
-        nebula2.addColorStop(1, 'rgba(20,80,160,0)')
-        ctx.fillStyle = nebula2
-        ctx.fillRect(0, 0, w, h)
-
-        // Stars
-        for (const s of stars) {
-          const twinkle = s.alpha * (0.6 + 0.4 * Math.sin(t * s.twinkleSpeed + s.twinkleOffset))
-          ctx.beginPath()
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(255,255,255,${twinkle})`
-          ctx.fill()
-        }
-      } else {
-        ctx.clearRect(0, 0, w, h)
-      }
-
-      raf = requestAnimationFrame(draw)
+    function resize() {
+      const w = canvas.width = window.innerWidth
+      const h = canvas.height = window.innerHeight
+      sky = paintSky(w, h)
+      stars = Array.from({ length: 180 }, () => makestar(w, h))
+      last = 0
     }
 
     resize()
     window.addEventListener('resize', resize)
-    draw()
+    raf = requestAnimationFrame(draw)
 
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
     }
-  }, [])
+  }, [darkMode])
 
   return (
     <>
