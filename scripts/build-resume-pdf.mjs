@@ -28,14 +28,14 @@ const certs = () => {
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(PROFILE.name)} - Resume</title><style>
 @page{size:letter;margin:0.4in 0.55in}
-body{font-family:"Liberation Sans",Arial,sans-serif;font-size:9.5pt;color:#111;margin:0;line-height:1.3}
+body{font-family:"Liberation Sans",Arial,sans-serif;font-size:9pt;color:#111;margin:0;line-height:1.25}
 h1{font-size:22pt;margin:0}
 .hl{font-size:10.5pt;color:#3d6b4f;font-weight:bold;margin:1px 0 3px}
 .ct{font-size:9pt;color:#333}
 h2{font-size:10.5pt;color:#3d6b4f;margin:8px 0 3px;border-bottom:1px solid #3d6b4f;padding-bottom:2px;text-transform:uppercase;letter-spacing:.5px}
 .row{display:flex;justify-content:space-between}.b{font-weight:bold}
 ul{margin:2px 0 5px;padding-left:18px}li{margin:1px 0}
-a{color:inherit;text-decoration:none}.g{font-size:9pt;margin:2px 0}.job{margin-top:5px}.d{font-weight:normal;color:#333}
+a{color:inherit;text-decoration:none}.g{font-size:8.5pt;margin:2px 0}.job{margin-top:5px}.d{font-weight:normal;color:#333}
 .co{color:#3d6b4f}
 </style></head><body>
 <h1>${esc(PROFILE.name)}</h1><div class="hl">${esc(PROFILE.headline)}</div>

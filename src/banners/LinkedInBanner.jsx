@@ -7,7 +7,7 @@ const BASE = import.meta.env.BASE_URL
 const STATS = [
   { value: '5+', label: 'years in IT' },
   { value: '1,800+', label: 'remote staff on OpenVPN' },
-  { value: '3,000+', label: 'Google Workspace users' },
+  { value: '5,200', label: 'users supported' },
 ]
 
 const CHIPS = ['Linux', 'Proxmox', 'Docker', 'Ansible', 'PowerShell', 'Google Workspace', 'OpenVPN', 'Zabbix', 'pfSense']
