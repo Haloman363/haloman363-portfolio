@@ -27,6 +27,7 @@ const STRIDE = 100
 const SPARTAN_STRIDE = 135 // longer legs
 const SPARTAN_SCALE = 10.6 // metres -> body units, about as tall as the Mii
 const MAX_CADENCE = 18 // rad/s; beyond this he just covers more ground per step
+const SPARTAN_CLIPS = { crossArms: 'crossArms', guard: 'guard', cheer: 'cheer', teabag: 'crouch' } // act -> clip
 const FRAME = { top: 25.5, bottom: -0.5 } // world y range kept in view
 
 const loader = new GLTFLoader()
@@ -91,6 +92,8 @@ export function createMiiScene(canvas, { calm = false, spartan = null } = {}) {
   let neck
   let limbs = [] // [bone, sign]: thighs and arms swung on top of the idle clip
   let bones = {} // arms, thighs and chest that poses move
+  const actions = {} // clip name -> AnimationAction
+  let idle
   let knees = [] // Spartan only: [calf, sign], bent as each leg swings forward
   let headBone // Spartan only: his head is part of the rig
   const clean = new Map() // bone -> its clip rotation, before the offsets below
@@ -116,9 +119,11 @@ export function createMiiScene(canvas, { calm = false, spartan = null } = {}) {
     bone.quaternion.premultiply(q)
   }
 
-  function startClip(rig, clip) {
+  // The first clip is the idle; the rest wait at weight 0 until an act calls for them.
+  function startClips(rig, clips) {
     mixer = new AnimationMixer(rig)
-    mixer.clipAction(clip).play()
+    clips.forEach((clip, i) => { actions[clip.name] = mixer.clipAction(clip).setEffectiveWeight(i ? 0 : 1).play() })
+    idle = actions[clips[0].name]
     mixer.update(0)
     for (const b of new Set([...limbs, ...knees].map(([b]) => b).concat(Object.values(bones), headBone ?? []))) {
       clean.set(b, b.quaternion.clone())
@@ -141,7 +146,7 @@ export function createMiiScene(canvas, { calm = false, spartan = null } = {}) {
       frames.set(b, b.parent.getWorldQuaternion(new Quaternion()))
     }
     root.add(rig)
-    startClip(rig, gltf.animations[0])
+    startClips(rig, gltf.animations)
   })
 
   const miiReady = () => loadBody().then(gltf => {
@@ -165,7 +170,7 @@ export function createMiiScene(canvas, { calm = false, spartan = null } = {}) {
       lL: rig.getObjectByName('foot_l1'), lR: rig.getObjectByName('foot_r1'),
       chest: rig.getObjectByName('chest'),
     }
-    startClip(rig, gltf.animations[0])
+    startClips(rig, gltf.animations.slice(0, 1))
     tint()
   })
   const bodyReady = spartan ? spartanReady() : miiReady()
@@ -204,6 +209,19 @@ export function createMiiScene(canvas, { calm = false, spartan = null } = {}) {
     if (moving) phase += dt * Math.min(MAX_CADENCE, s.getSpeed ? (pace * Math.PI * 2) / (spartan ? SPARTAN_STRIDE : STRIDE) : 9)
     const look = calm ? { x: 0, y: 0 } : s.look
 
+    // His own clips blend over the idle; walking and sleeping always win.
+    const clip = spartan && !moving && !s.asleep && !calm ? SPARTAN_CLIPS[s.pose] : null
+    if (idle && spartan) {
+      let rest = 1
+      for (const name of Object.values(SPARTAN_CLIPS)) {
+        const a = actions[name]
+        const bob = s.pose === 'teabag' ? (1 - Math.cos(poseT * 13)) / 2 : 1
+        const w = damp(a.getEffectiveWeight(), name === clip ? bob : 0, s.pose === 'teabag' ? 25 : 9, dt)
+        a.setEffectiveWeight(w)
+        rest -= w
+      }
+      idle.setEffectiveWeight(Math.max(0, rest))
+    }
     // The mixer skips bones whose clip value didn't change, so take last frame's offsets off first.
     for (const [b, q] of clean) b.quaternion.copy(q)
     if (mixer && !calm) mixer.update(dt * (s.asleep ? 0.4 : 1))
@@ -221,7 +239,7 @@ export function createMiiScene(canvas, { calm = false, spartan = null } = {}) {
 
     // Pose offsets: ease every channel toward what the active pose asks for (0 when none).
     poseT += dt
-    const want = !calm && s.pose && !s.asleep && POSES[s.pose] ? POSES[s.pose](poseT) : {}
+    const want = !calm && !clip && s.pose && !s.asleep && POSES[s.pose] ? POSES[s.pose](poseT) : {}
     for (const name of BONES) {
       const w = want[name] ?? ZERO
       const c = cur[name] ??= { x: 0, y: 0, z: 0 }
@@ -258,7 +276,10 @@ export function createMiiScene(canvas, { calm = false, spartan = null } = {}) {
   return {
     ready: Promise.all([bodyReady, spartan ? null : loadHead('normal')]).then(() => showExpression(s.expression)),
     set(next) {
-      if (next.pose !== undefined && next.pose !== s.pose) poseT = 0
+      if (next.pose !== undefined && next.pose !== s.pose) {
+        poseT = 0
+        actions[SPARTAN_CLIPS[next.pose]]?.reset().setEffectiveWeight(0)
+      }
       Object.assign(s, next)
       if (next.dark !== undefined) tint()
       if (next.expression) showExpression(next.expression)

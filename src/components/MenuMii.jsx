@@ -3,7 +3,6 @@ import { animate, motion, useMotionValue } from 'framer-motion'
 import useAliveMii from '../hooks/useAliveMii'
 import { CERTIFICATIONS, EXPERIENCE } from '../data/resume'
 import { CHATTER as CHANNEL_LINES, OPENERS, SPARTAN } from '../data/miiLines'
-import { rollSpartan } from '../mii3d/spartan'
 import MiiView from './MiiView'
 import styles from './MenuMii.module.css'
 
@@ -25,6 +24,7 @@ const CHANNEL_CHATTER = ['Good stuff in here!', 'Use the arrows to switch channe
 // What he does when poked, and what he gets up to by himself (weighted by repeats).
 const POKE_ACTS = ['wave', 'cheer', 'spin', 'jack', 'clap', 'dance']
 const IDLE_ACTS = ['lookAround', 'lookAround', 'stretch', 'shrug', 'wave', 'clap', 'bow', 'dance', 'spin', 'jack']
+const SPARTAN_IDLE = ['crossArms', 'crossArms', 'guard', 'guard', 'lookAround', 'wave', 'bow', 'cheer']
 const pick = list => list[Math.floor(Math.random() * list.length)]
 const G = 2600 // px/s^2
 // Constant-acceleration fall with two shrinking bounces that never dip below the floor.
@@ -70,9 +70,10 @@ function floorY(channelOpen) {
   return (footer ? footer.getBoundingClientRect().top : window.innerHeight * 0.76) - 1 + FEET_PAD
 }
 
+// `spartan`: model url to be the Spartan instead of the Mii. `sidekick`: leaves the tour, channel
+// reactions and badge gag to the leader. `other`: ref to the other character's handle, if any.
 // `ref.cue(name)` lets App trigger a reaction from the event handler that caused it.
-export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismiss, ref }) {
-  const [spartan] = useState(rollSpartan) // model url when it's the Spartan's turn, else null
+export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismiss, spartan = null, sidekick = false, other, ref }) {
   const [walkYaw, setWalkYaw] = useState(null)
   const walking = useRef(false)
   const [line, setLine] = useState(null)
@@ -101,11 +102,14 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
   const asking = useRef(false)
   const certs = useRef(null) // the Certifications tab's handle while it's open
   const chaos = useRef(0)
+  const leaving = useRef(false)
+  const talking = useRef(false)
 
   const show = (text, ms = 3000) => {
     clearTimeout(lineTimer.current)
     setLine(text)
-    if (ms) lineTimer.current = setTimeout(() => setLine(null), ms)
+    talking.current = true
+    if (ms) lineTimer.current = setTimeout(() => { setLine(null); talking.current = false }, ms)
   }
   // Small talk gives way to a pending offer (a question with buttons) until it's answered.
   const say = (text, ms) => { if (!asking.current) show(text, ms) }
@@ -115,6 +119,13 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     return { cx: r.left + r.width / 2 - x.get(), fy: r.bottom - y.get() }
   }
   const clampX = fx => Math.max(SIDE, Math.min(window.innerWidth - SIDE, fx))
+  // `fx`, moved aside if the other one is already standing there.
+  const clearOf = fx => {
+    const at = other?.current?.at()
+    if (at == null || Math.abs(fx - at) >= 90) return fx
+    const aside = at + (fx < at ? -90 : 90)
+    return aside === clampX(aside) ? aside : 2 * at - aside
+  }
   // Offsets that put his feet on the floor at screen x `fx`.
   function onFloor(fx) {
     const o = origin()
@@ -128,8 +139,8 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       if (!walker.current) return
-      const t = onFloor(origin().cx + x.get())
       const first = !placed.current
+      const t = onFloor(origin().cx + x.get() - (first && sidekick ? 130 : 0))
       placed.current = true
       if (first && !calm()) {
         // First load: he starts off the left edge and walks in to his spot, then greets you.
@@ -137,13 +148,14 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
         x.set(-100 - origin().cx)
         touring.current = true
         setWalkYaw(24)
-        Promise.race([drawn.p, wait(4000)]).then(() => {
+        Promise.race([drawn.p, wait(4000)]).then(() => wait(sidekick ? 1200 : 0)).then(() => {
+          if (leaving.current) throw new Error('left')
           setWalkYaw(24)
           return animate(x, t.x, { duration: Math.abs(t.x - x.get()) / 150, ease: 'easeOut' })
         }).then(() => {
           setWalkYaw(null)
           touring.current = false
-          show(greeting(), 3000)
+          if (!sidekick) show(greeting(), 3000)
         }, () => { touring.current = false })
         return
       }
@@ -172,7 +184,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     const stroll = async () => {
       if (!live) return
       if (!dragging.current && !touring.current && !window.__miiHold && !asleepRef.current && walker.current) {
-        const target = onFloor(SIDE + Math.random() * (window.innerWidth - 2 * SIDE))
+        const target = onFloor(clearOf(SIDE + Math.random() * (window.innerWidth - 2 * SIDE)))
         walking.current = true
         setWalkYaw(target.x < x.get() ? -24 : 24)
         y.set(target.y)
@@ -194,7 +206,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     const antics = () => {
       t = setTimeout(() => {
         if (!dragging.current && !walking.current && !touring.current && !window.__miiHold && !mii.asleep) {
-          const a = pick(IDLE_ACTS)
+          const a = pick(spartan ? SPARTAN_IDLE : IDLE_ACTS)
           mii.act(a)
           if (a === 'wave') say('Hi there!', 2000)
           if (a === 'stretch') say('Aaah...', 2000)
@@ -211,13 +223,13 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
   // to comment on what they loaded (`mii:react`).
   useEffect(() => {
     const o = spartan && channelId === 'mii-channel' ? SPARTAN.miiChannel : OPENERS[channelId]
-    if (!o) return undefined
+    if (!o || sidekick) return undefined
     const t = setTimeout(() => { if (!touring.current && Date.now() - lastReact.current > 1500) { mii.act(o.act); say(o.say, 2500) } }, 1100)
     return () => clearTimeout(t)
   }, [channelId]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const onReact = e => {
-      if (touring.current || dragging.current) return
+      if (sidekick || touring.current || dragging.current) return
       lastReact.current = Date.now()
       mii.act(e.detail.act)
       say(e.detail.say, 3000)
@@ -231,7 +243,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     let t
     const chat = () => {
       t = setTimeout(() => {
-        if (!dragging.current && !touring.current) {
+        if (!dragging.current && !touring.current && !other?.current?.talking()) {
           const pool = [...(spartan ? SPARTAN.chatter : CHATTER), ...FACTS, ...(channelOpen ? [...CHANNEL_CHATTER, ...(CHANNEL_LINES[channelId] ?? [])] : MENU_CHATTER)]
           if (mii.asleep) say(spartan ? SPARTAN.asleep : 'Zzz...', 4000)
           else say(pool[Math.floor(Math.random() * pool.length)], 3500)
@@ -243,7 +255,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     return () => clearTimeout(t)
   }, [channelOpen, mii.asleep]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (import.meta.env.DEV) window.__mii = mii // pose lab: scripts/mii-record.mjs pose
+  if (import.meta.env.DEV && !sidekick) window.__mii = mii // pose lab: scripts/mii-record.mjs pose
 
   const CUES = {
     open: () => { mii.act('cheer', 1200); say('Ooh!', 1500) },
@@ -255,10 +267,10 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     party: () => { mii.act('dance', 5000); say('PARTY TIME!', 4500) },
   }
   // Stroll to the floor under `el`; resolves when he gets there (or is interrupted).
-  const walkTo = (el, speed = 160) => {
-    const r = el.getBoundingClientRect()
-    const target = onFloor(r.left + r.width / 2)
-    if (Math.abs(target.x - x.get()) < 40) return Promise.resolve()
+  const middle = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2 }
+  const walkTo = (fx, speed = 160, near = 40) => {
+    const target = onFloor(fx)
+    if (Math.abs(target.x - x.get()) < near) return Promise.resolve()
     xAnim.current?.stop()
     walking.current = true
     setWalkYaw(target.x < x.get() ? -24 : 24)
@@ -267,7 +279,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
   }
   const free = () => !channelOpen && !calm() && !dragging.current && !mii.asleep && walker.current
   // Hovering a menu tile: stroll under it, if he's free.
-  const visit = el => { if (el && free() && !touring.current) walkTo(el) }
+  const visit = el => { if (el && free() && !touring.current) walkTo(clearOf(middle(el))) }
 
   // Tour: visit every tile on this page in reading order and say its name. Ends early if a
   // channel opens or he's picked up.
@@ -281,7 +293,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     mii.act('wave')
     for (const [el] of tiles) {
       if (!free()) break
-      await walkTo(el, 200)
+      await walkTo(clearOf(middle(el)), 200)
       if (!free()) break
       mii.act('lookAround', 1200)
       say(el.getAttribute('aria-label')?.replace(/^Open /, '') ?? '', 1600)
@@ -308,7 +320,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     clearTimeout(askTimer.current)
     askTimer.current = setTimeout(stopAsking, 15000) // click him to hear it again
   }
-  const stopAsking = () => { clearTimeout(askTimer.current); asking.current = false; setChoices([]); setLine(null) }
+  const stopAsking = () => { clearTimeout(askTimer.current); asking.current = false; talking.current = false; setChoices([]); setLine(null) }
   const askStage = (text = STAGES[chaos.current].say) => ask(text, chaos.current === 0 && text !== STAGES[0].say ? 'Again?' : STAGES[chaos.current].act, answer)
 
   // Walk (both axes at once, like a sprite on the page) to put his feet at screen (fx, fy).
@@ -375,6 +387,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
   }
 
   useEffect(() => {
+    if (sidekick) return undefined
     const onTab = e => {
       certs.current = e.detail
       chaos.current = 0
@@ -389,9 +402,10 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
   const leave = async () => {
     if (calm() || !walker.current) return
     touring.current = true
+    leaving.current = true
     xAnim.current?.stop()
     mii.act('wave', 900)
-    show('Bye!', 900)
+    if (!sidekick) show('Bye!', 900)
     await wait(900)
     const o = origin()
     const right = o.cx + x.get() > window.innerWidth / 2
@@ -402,6 +416,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
 
   // Press T on the menu for the tour.
   useEffect(() => {
+    if (sidekick) return undefined
     const onKey = e => {
       if (e.key.toLowerCase() !== 't' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea')) return
       tour()
@@ -409,7 +424,26 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-  useImperativeHandle(ref, () => ({ cue: name => CUES[name]?.(), visit, tour, leave }))
+  useImperativeHandle(ref, () => ({
+    cue: name => CUES[name]?.(), visit, tour, leave,
+    // For scenes with the other character (MenuCast).
+    at: () => (walker.current ? origin().cx + x.get() : null),
+    busy: () => !placed.current || dragging.current || touring.current || asking.current || !!mii.pose || mii.asleep,
+    gone: () => dragging.current || leaving.current,
+    talking: () => talking.current,
+    act: mii.act, react: mii.react, say,
+    face: dir => setWalkYaw(dir * 24),
+    walkTo: fx => walkTo(fx, 160, 4),
+    hold: on => {
+      if (leaving.current) return
+      if (on) xAnim.current?.stop()
+      touring.current = on
+      walking.current = false
+      setWalkYaw(null)
+      // The Certifications tab opened mid-scene: make the offer he had to skip.
+      if (!on && certs.current && !asking.current) askStage()
+    },
+  }))
 
   // Let go: he's thrown a little, then gravity drops him back on the floor with a bounce.
   const land = vx => {
@@ -446,8 +480,8 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
           taps.current = [...taps.current.filter(t => now - t < 2500), now]
           if (taps.current.length >= 5) {
             taps.current = []
-            mii.act('dizzy')
-            say('So... dizzy...', 3000)
+            mii.act(spartan ? 'teabag' : 'dizzy')
+            say(spartan ? 'You asked for it.' : 'So... dizzy...', 3000)
             return
           }
           mii.act(pick(POKE_ACTS))

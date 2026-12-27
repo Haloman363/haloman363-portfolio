@@ -28,10 +28,10 @@ export const CHATTER = {
   'dog-vision': ['Dogs see blue and yellow.'],
 }
 
-// What changes when the Spartan turns up instead of the Mii (see mii3d/spartan.js).
+// The Spartan's own lines, where they differ from the Mii's.
 export const SPARTAN = {
   pokes: ['Sir.', 'Watch the paint!', 'Shields holding.', 'Need a weapon?', 'Spartans never tickle.', 'Oorah!'],
-  chatter: ['Perimeter secure.', 'Motion tracker is clear.', 'Where is my Warthog?', 'The Mii has the day off.', 'Nobody touch the katana.', 'I need a weapon.'],
+  chatter: ['Perimeter secure.', 'Motion tracker is clear.', 'Where is my Warthog?', 'I outrank the Mii.', 'Nobody touch the katana.', 'I need a weapon.'],
   asleep: 'Wake me when you need me.',
   miiChannel: { say: 'Wrong guy. I just work here.', act: 'shrug' },
 }

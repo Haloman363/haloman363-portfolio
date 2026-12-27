@@ -18,6 +18,22 @@ Already in: open/close, dark mode and sound reactions, time-of-day greeting, Kon
 - [ ] Self-host the body glb if MiiJS terms matter
 - [x] Cert-dusting gag rebuilt on the 3D Mii (2026-10-29, reworked: he offers in his own bubble, climbs to each badge, winds up and shoves it, cards spring/wobble, then he drops back to the floor; `mii:certs-tab` handle from the banner, `src/data/certMess.js`)
 
+## Mii + Spartan ideas (2026-12-27)
+
+- [x] Duo: Mii and Spartan on the menu together, with short scenes (`src/data/skits.js`, `MenuCast.jsx`)
+- [x] Real Halo animations: arms crossed, guard stance, cheer
+- [x] Teabag when poked five times
+- [ ] Shields: blue flicker and recharge when thrown **(needs original sounds)**
+- [ ] Armor colors follow the theme (darker set in dark mode)
+- [ ] Rare variants: 1 in 50 gold Spartan or flaming Hayabusa
+- [ ] Katana gag on the Certifications tab: he slices badges, then puts them back
+- [ ] Channel props: umbrella for rain, controller in Games, tiny TV for Linux TV
+- [ ] Konami code drop pod that shakes the tiles
+- [ ] Medal popups (open five channels, find a secret)
+- [ ] Oddball/Grifball: throw a ball and they chase it
+- [ ] Longer idle conversations between the two, about the projects
+- [ ] Visitor's own Mii walks in from pasted Mii data
+
 ## Ideas / next up
 
 - [ ] **Refine the empty space in the channels:** several channels leave a lot of unused room; tighten layouts or fill it with something useful. (Certifications tab done; the rest still to review.)

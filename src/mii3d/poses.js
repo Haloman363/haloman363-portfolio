@@ -49,6 +49,7 @@ export const POSES = {
     }
     return { aL: { z: 0.7, x: -0.9 }, chest: { x: 0.3 }, rootRot: 0.35, headX: 0.1, headY: -0.2 }
   },
+  highFive: () => ({ aR: { x: -2.1 }, headX: -0.15 }),
   lookAround: t => ({ headY: S(t * 2.2) * 0.9, headX: -0.05 }),
   // Dangling from the cursor while being carried.
   held: t => ({
@@ -70,6 +71,11 @@ export const ACTS = {
   spin: { mood: 'surprise', ms: 1000 },
   swat: { mood: 'smile_open_mouth', ms: 1300 },
   dizzy: { mood: 'frustrated', ms: 3000 },
+  highFive: { mood: 'smile_open_mouth', ms: 1600 },
+  // Spartan only: these play his own animation clips (SPARTAN_CLIPS in miiScene.js).
+  crossArms: { mood: null, ms: 5000 },
+  guard: { mood: null, ms: 6000 },
+  teabag: { mood: null, ms: 2600 },
   lookAround: { mood: null, ms: 2800 },
   held: { mood: 'surprise', ms: 0 },
 }

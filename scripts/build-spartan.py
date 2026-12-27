@@ -10,7 +10,8 @@ are Halo assets, see the disclaimer in README.md; the source bundle stays out of
 import base64, json, re, struct, subprocess, sys, tempfile
 from pathlib import Path
 
-CLIP = 'unarmed'
+CLIPS = {'unarmed': 'idle', 'armscrossed': 'crossArms', 'guard2': 'guard',
+         'crouch': 'crouch', 'cheer': 'cheer'}  # theirs: ours
 TEX = 512
 ROOT = '/armor/v3/'
 PIECES = ['techsuit-gen1', 'chest-base', 'chest-hayabusa', 'helmet-hayabusa', 'shoulder-hayabusa-l',
@@ -111,24 +112,27 @@ for piece in PIECES:
                       'indices': copy(g, binary, p['indices']), 'material': by_name[name]})
     meshes.append({'name': piece, 'primitives': prims})
 
-# One idle clip; channels that never change keep a single key.
+# The clips we play; channels that never change keep a single key.
 glb = files[ROOT + 'anims.glb']
 n = struct.unpack('<I', glb[12:16])[0]
 g, binary = json.loads(glb[20:20 + n]), glb[28 + n:]
 bone = {x['name']: i for i, x in enumerate(nodes)}
-clip = next(a for a in g['animations'] if a['name'] == CLIP)
-samplers, channels, cache = [], [], {}
-for c in clip['channels']:
-    name, path = g['nodes'][c['target']['node']].get('name'), c['target']['path']
-    if name not in bone or path == 'scale': continue
-    s = clip['samplers'][c['sampler']]
-    _, data, w = raw(g, binary, s['output'])
-    still = all(abs(a - b) < 1e-4 for i in range(0, len(data), w)
-                for a, b in zip(struct.unpack(f'<{w // 4}f', data[i:i + w]), struct.unpack(f'<{w // 4}f', data[:w])))
-    key = (s['input'], still)
-    if key not in cache: cache[key] = copy(g, binary, s['input'], still)
-    samplers.append({'input': cache[key], 'output': copy(g, binary, s['output'], still), 'interpolation': s.get('interpolation', 'LINEAR')})
-    channels.append({'sampler': len(samplers) - 1, 'target': {'node': bone[name], 'path': path}})
+animations = []
+for theirs, ours in CLIPS.items():
+    clip = next(a for a in g['animations'] if a['name'] == theirs)
+    samplers, channels, cache = [], [], {}
+    for c in clip['channels']:
+        name, path = g['nodes'][c['target']['node']].get('name'), c['target']['path']
+        if name not in bone or path == 'scale': continue
+        s = clip['samplers'][c['sampler']]
+        _, data, w = raw(g, binary, s['output'])
+        still = all(abs(a - b) < 1e-4 for i in range(0, len(data), w)
+                    for a, b in zip(struct.unpack(f'<{w // 4}f', data[i:i + w]), struct.unpack(f'<{w // 4}f', data[:w])))
+        key = (s['input'], still)
+        if key not in cache: cache[key] = copy(g, binary, s['input'], still)
+        samplers.append({'input': cache[key], 'output': copy(g, binary, s['output'], still), 'interpolation': s.get('interpolation', 'LINEAR')})
+        channels.append({'sampler': len(samplers) - 1, 'target': {'node': bone[name], 'path': path}})
+    animations.append({'name': ours, 'samplers': samplers, 'channels': channels})
 
 first = len(nodes)
 nodes += [{'name': m['name'], 'mesh': i, 'skin': 0} for i, m in enumerate(meshes)]
@@ -138,10 +142,10 @@ doc = json.dumps({
     'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [len(nodes) - 1]}], 'nodes': nodes, 'skins': [skin],
     'meshes': meshes, 'materials': materials, 'textures': textures, 'images': images,
     'samplers': [{'wrapS': 10497, 'wrapT': 10497, 'magFilter': 9729, 'minFilter': 9987}],
-    'animations': [{'name': 'idle', 'samplers': samplers, 'channels': channels}],
+    'animations': animations,
     'accessors': accessors, 'bufferViews': views, 'buffers': [{'byteLength': len(blob)}],
 }, separators=(',', ':')).encode()
 doc += b' ' * (-len(doc) % 4)
 Path(out).write_bytes(struct.pack('<4sII', b'glTF', 2, 28 + len(doc) + len(blob)) + struct.pack('<I4s', len(doc), b'JSON') + doc
                       + struct.pack('<I4s', len(blob), b'BIN\0') + bytes(blob))
-print(f'{out}: {Path(out).stat().st_size // 1024} KB, {len(meshes)} pieces, {len(channels)} channels')
+print(f'{out}: {Path(out).stat().st_size // 1024} KB, {len(meshes)} pieces, {len(animations)} clips')

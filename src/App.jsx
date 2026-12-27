@@ -18,7 +18,7 @@ import ArtifactBanner from './banners/ArtifactBanner'
 import ForecastBanner from './banners/ForecastBanner'
 import NewsBanner from './banners/NewsBanner'
 import { TOTAL_PAGES } from './data/channels'
-import MenuMii from './components/MenuMii'
+import MenuCast from './components/MenuCast'
 import PageArrows from './components/PageArrows'
 import useIsPhone from './hooks/useIsPhone'
 import { useWiiAudio } from './hooks/useWiiAudio'
@@ -251,7 +251,7 @@ export default function App() {
         onSlotsReady={handleSlotsReady}
         inert={!!activeChannel}
       />
-      {miiOn && <MenuMii ref={miiRef} onDismiss={handleMiiToggle} darkMode={darkMode} channelOpen={!!activeChannel} channelId={activeChannel} sfx={audio} />}
+      {miiOn && <MenuCast ref={miiRef} onDismiss={handleMiiToggle} darkMode={darkMode} channelOpen={!!activeChannel} channelId={activeChannel} sfx={audio} />}
       <PageArrows page={page} totalPages={totalPages} onPrev={prevPage} onNext={nextPage} hidden={!!activeChannel} />
       <WiiFooter
         page={page}
