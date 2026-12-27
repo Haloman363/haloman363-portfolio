@@ -24,6 +24,8 @@ const BODY_SCALE = new Vector3(bx, HEIGHT * 0.006015625 + 0.5, bx)
 // Walk cadence follows how fast he really moves, so his feet don't skate: one leg cycle
 // (two steps) covers STRIDE screen px (leg ~45px, swing 0.6 rad). Tune STRIDE if feet slide.
 const STRIDE = 100
+const SPARTAN_STRIDE = 135 // longer legs
+const SPARTAN_SCALE = 10.6 // metres -> body units, about as tall as the Mii
 const MAX_CADENCE = 18 // rad/s; beyond this he just covers more ground per step
 const FRAME = { top: 25.5, bottom: -0.5 } // world y range kept in view
 
@@ -49,6 +51,12 @@ const loadBody = () => bodyPromise ??= loader
   .loadAsync(`${import.meta.env.BASE_URL}wii/models/miiMaleBody.glb`)
   .catch(err => { bodyPromise = undefined; throw err })
 
+const spartans = new Map() // url -> Promise<gltf>
+function loadSpartan(url) {
+  if (!spartans.has(url)) spartans.set(url, loader.loadAsync(url).catch(err => { spartans.delete(url); throw err }))
+  return spartans.get(url)
+}
+
 const AXIS_X = new Vector3(1, 0, 0)
 const BONES = ['aL', 'aR', 'lL', 'lR', 'chest']
 const AXES = ['x', 'y', 'z']
@@ -57,7 +65,8 @@ const ZERO = {}
 const euler = new Euler()
 const damp = (cur, target, rate, dt) => MathUtils.damp(cur, target, rate, dt)
 
-export function createMiiScene(canvas, { calm = false } = {}) {
+// `spartan`: url of a Spartan .glb to show instead of the Mii (same poses, no face).
+export function createMiiScene(canvas, { calm = false, spartan = null } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   const scene = new Scene()
@@ -82,6 +91,10 @@ export function createMiiScene(canvas, { calm = false } = {}) {
   let neck
   let limbs = [] // [bone, sign]: thighs and arms swung on top of the idle clip
   let bones = {} // arms, thighs and chest that poses move
+  let knees = [] // Spartan only: [calf, sign], bent as each leg swings forward
+  let headBone // Spartan only: his head is part of the rig
+  const clean = new Map() // bone -> its clip rotation, before the offsets below
+  const frames = new Map() // bone -> its parent's rest rotation, when that isn't the body's axes
   const shirts = []
   const tint = () => shirts.forEach(m => m.color.set(s.dark ? SHIRT.dark : SHIRT.light))
   let stride = 0 // 0 standing .. 1 full walk
@@ -95,7 +108,43 @@ export function createMiiScene(canvas, { calm = false } = {}) {
   let run = true
   let raf
 
-  const bodyReady = loadBody().then(gltf => {
+  // Turn a bone by `q`, given in body axes (x = his left, z = forward).
+  const unframe = new Quaternion()
+  function turn(bone, q) {
+    const f = frames.get(bone)
+    if (f) q.premultiply(unframe.copy(f).invert()).multiply(f)
+    bone.quaternion.premultiply(q)
+  }
+
+  function startClip(rig, clip) {
+    mixer = new AnimationMixer(rig)
+    mixer.clipAction(clip).play()
+    mixer.update(0)
+    for (const b of new Set([...limbs, ...knees].map(([b]) => b).concat(Object.values(bones), headBone ?? []))) {
+      clean.set(b, b.quaternion.clone())
+    }
+  }
+
+  const spartanReady = () => loadSpartan(spartan).then(gltf => {
+    const rig = cloneSkinned(gltf.scene)
+    rig.traverse(o => { if (o.isMesh) o.frustumCulled = false })
+    rig.rotation.y = -Math.PI / 2 // modelled facing +x
+    rig.scale.setScalar(SPARTAN_SCALE)
+    const bone = n => rig.getObjectByName(n)
+    bones = { aL: bone('l_upperarm'), aR: bone('r_upperarm'), lL: bone('l_thigh'), lR: bone('r_thigh'), chest: bone('spine1') }
+    limbs = [[bones.lL, 1], [bones.lR, -1], [bones.aL, -0.5], [bones.aR, 0.5]]
+    knees = [[bone('l_calf'), 1], [bone('r_calf'), -1]]
+    headBone = bone('head')
+    // Measured before he joins the scene, so these are relative to the body.
+    rig.updateMatrixWorld(true)
+    for (const b of [...Object.values(bones), ...knees.map(([b]) => b), headBone]) {
+      frames.set(b, b.parent.getWorldQuaternion(new Quaternion()))
+    }
+    root.add(rig)
+    startClip(rig, gltf.animations[0])
+  })
+
+  const miiReady = () => loadBody().then(gltf => {
     const rig = cloneSkinned(gltf.scene)
     rig.traverse(o => {
       if (!o.isMesh) return
@@ -116,11 +165,10 @@ export function createMiiScene(canvas, { calm = false } = {}) {
       lL: rig.getObjectByName('foot_l1'), lR: rig.getObjectByName('foot_r1'),
       chest: rig.getObjectByName('chest'),
     }
-    mixer = new AnimationMixer(rig)
-    mixer.clipAction(gltf.animations[0]).play()
-    mixer.update(0)
+    startClip(rig, gltf.animations[0])
     tint()
   })
+  const bodyReady = spartan ? spartanReady() : miiReady()
 
   function setSize() {
     const { clientWidth: w, clientHeight: h } = canvas
@@ -135,6 +183,7 @@ export function createMiiScene(canvas, { calm = false } = {}) {
 
   let loadedFor
   async function showExpression(expression) {
+    if (spartan) return
     try {
       const src = await loadHead(expression)
       if (s.expression !== expression || loadedFor === expression) return
@@ -152,16 +201,22 @@ export function createMiiScene(canvas, { calm = false } = {}) {
     lastTick = now
     const moving = s.walkDir !== 0 && !calm
     pace = damp(pace, s.getSpeed ? s.getSpeed() : 0, 10, dt)
-    if (moving) phase += dt * Math.min(MAX_CADENCE, s.getSpeed ? (pace * Math.PI * 2) / STRIDE : 9)
+    if (moving) phase += dt * Math.min(MAX_CADENCE, s.getSpeed ? (pace * Math.PI * 2) / (spartan ? SPARTAN_STRIDE : STRIDE) : 9)
     const look = calm ? { x: 0, y: 0 } : s.look
 
+    // The mixer skips bones whose clip value didn't change, so take last frame's offsets off first.
+    for (const [b, q] of clean) b.quaternion.copy(q)
     if (mixer && !calm) mixer.update(dt * (s.asleep ? 0.4 : 1))
+    for (const [b, q] of clean) q.copy(b.quaternion)
     facing = damp(facing, moving ? s.walkDir * 0.9 : 0, 6, dt)
     // Standing still (the ends of an eased walk) stops the legs instead of shuffling.
     stride = damp(stride, moving ? (s.getSpeed ? Math.min(1, pace / 20) : 1) : 0, 10, dt)
     const swing = new Quaternion()
     for (const [bone, k] of limbs) {
-      bone.quaternion.premultiply(swing.setFromAxisAngle(AXIS_X, Math.sin(phase) * stride * 0.6 * k))
+      turn(bone, swing.setFromAxisAngle(AXIS_X, Math.sin(phase) * stride * 0.6 * k))
+    }
+    for (const [bone, k] of knees) {
+      turn(bone, swing.setFromAxisAngle(AXIS_X, Math.max(0, -Math.cos(phase) * k) * stride * 0.9))
     }
 
     // Pose offsets: ease every channel toward what the active pose asks for (0 when none).
@@ -172,7 +227,7 @@ export function createMiiScene(canvas, { calm = false } = {}) {
       const c = cur[name] ??= { x: 0, y: 0, z: 0 }
       for (const k of AXES) c[k] = damp(c[k], w[k] ?? 0, 18, dt)
       if (bones[name] && (c.x || c.y || c.z)) {
-        bones[name].quaternion.premultiply(swing.setFromEuler(euler.set(c.x, c.y, c.z)))
+        turn(bones[name], swing.setFromEuler(euler.set(c.x, c.y, c.z)))
       }
     }
     for (const k of SCALARS) cur[k] = damp(cur[k] ?? 0, want[k] ?? 0, 14, dt)
@@ -183,6 +238,7 @@ export function createMiiScene(canvas, { calm = false } = {}) {
     aim.y = damp(aim.y, s.asleep || moving ? 0 : look.x * 0.75, 8, dt)
     aim.x = damp(aim.x, s.asleep ? 0.45 : look.y * 0.35, 8, dt)
     head.rotation.set(aim.x + cur.headX + (cur.chest?.x ?? 0), aim.y + cur.headY, cur.headZ)
+    if (headBone) turn(headBone, swing.setFromEuler(euler.set(aim.x + cur.headX, aim.y + cur.headY, cur.headZ)))
     if (neck) {
       root.updateMatrixWorld(true)
       neck.getWorldPosition(v)
@@ -200,7 +256,7 @@ export function createMiiScene(canvas, { calm = false } = {}) {
   document.addEventListener('visibilitychange', onVis)
 
   return {
-    ready: Promise.all([bodyReady, loadHead('normal')]).then(() => showExpression(s.expression)),
+    ready: Promise.all([bodyReady, spartan ? null : loadHead('normal')]).then(() => showExpression(s.expression)),
     set(next) {
       if (next.pose !== undefined && next.pose !== s.pose) poseT = 0
       Object.assign(s, next)

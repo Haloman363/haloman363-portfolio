@@ -4,7 +4,7 @@ import { webgl } from '../mii3d/webgl'
 
 // Draws the Mii from useAliveMii as a live 3D model, or as the 2D renderer PNG when WebGL
 // or the glTF is unavailable. three.js loads on demand so it stays out of the main bundle.
-export default function MiiView({ mii, dark = false, onReady, getSpeed, className = '', alt = '', ...rest }) {
+export default function MiiView({ mii, dark = false, spartan = null, onReady, getSpeed, className = '', alt = '', ...rest }) {
   const [fallback, setFallback] = useState(!webgl)
   useEffect(() => { if (fallback) onReady?.() }, [fallback]) // eslint-disable-line react-hooks/exhaustive-deps
   const canvas = useRef(null)
@@ -19,7 +19,7 @@ export default function MiiView({ mii, dark = false, onReady, getSpeed, classNam
     import('../mii3d/miiScene').then(({ createMiiScene }) => {
       if (dead) return
       const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      const s = createMiiScene(canvas.current, { calm })
+      const s = createMiiScene(canvas.current, { calm, spartan })
       scene.current = s
       s.set(latest.current) // state that changed while three.js was still loading
       s.ready.then(() => !dead && onReady?.(), () => !dead && setFallback(true))
@@ -48,7 +48,7 @@ export default function MiiView({ mii, dark = false, onReady, getSpeed, classNam
   if (fallback) return <img {...mii.imgProps} className={className} alt={alt} aria-hidden={alt ? undefined : 'true'} {...rest} />
   return (
     <div ref={ref} className={`${styles.view} ${className}`} role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'} {...rest}>
-      <canvas ref={canvas} className={styles.canvas} />
+      <canvas ref={canvas} className={`${styles.canvas}${spartan ? ` ${styles.wide}` : ''}`} />
     </div>
   )
 }

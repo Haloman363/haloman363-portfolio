@@ -40,6 +40,12 @@ export default function AboutBanner() {
             </div>
           ))}
         </div>
+
+        <p className={styles.disclaimer}>
+          Fan-made and transformative. Not affiliated with or endorsed by Nintendo, Microsoft or
+          Halo Studios. Wii and Mii belong to Nintendo; Halo and its Spartan armor belong to
+          Microsoft. Spartan model files came from Halo Archive.
+        </p>
       </div>
 
     </div>

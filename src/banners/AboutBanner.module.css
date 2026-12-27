@@ -164,3 +164,11 @@
     height: 11px;
   }
 }
+
+.disclaimer {
+  margin-top: 28px;
+  max-width: 480px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #666;
+}

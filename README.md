@@ -57,3 +57,12 @@ npm run test:smoke                # SMOKE_URL=... to point it elsewhere
 ## Scope
 
 Responsive: desktop (1024px and up) shows the 4x3 Wii grid, tablets (640-1023px) a 3-column grid, and phones (under 640px) a single scrolling column. Touch devices skip hover effects and the custom cursor. There is no backend or database.
+
+## Disclaimer
+
+This is a personal, fan-made project. It is not affiliated with, endorsed by or sponsored by Nintendo, Microsoft, Halo Studios or Halo Archive.
+
+- Wii, Mii and related assets are the property of Nintendo.
+- Halo, the Spartan armor designs and related assets are the property of Microsoft. The menu Spartan (`public/wii/models/spartan.glb`) was assembled from model files served by [Halo Archive](https://haloarchive.com), then merged, recolored, compressed and animated with this site's own poses.
+
+They are used here as a transformative fan work, and no ownership of them is claimed. Rights holders who want something removed can open an issue on this repository.

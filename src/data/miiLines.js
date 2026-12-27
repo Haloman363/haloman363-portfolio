@@ -28,6 +28,14 @@ export const CHATTER = {
   'dog-vision': ['Dogs see blue and yellow.'],
 }
 
+// What changes when the Spartan turns up instead of the Mii (see mii3d/spartan.js).
+export const SPARTAN = {
+  pokes: ['Sir.', 'Watch the paint!', 'Shields holding.', 'Need a weapon?', 'Spartans never tickle.', 'Oorah!'],
+  chatter: ['Perimeter secure.', 'Motion tracker is clear.', 'Where is my Warthog?', 'The Mii has the day off.', 'Nobody touch the katana.', 'I need a weapon.'],
+  asleep: 'Wake me when you need me.',
+  miiChannel: { say: 'Wrong guy. I just work here.', act: 'shrug' },
+}
+
 // Banners tell the Mii something ({ say, act }) once their data has loaded.
 export const miiReact = (say, act) => window.dispatchEvent(new CustomEvent('mii:react', { detail: { say, act } }))
 

@@ -37,3 +37,6 @@ upscale-assets/
 # Claude Code
 CLAUDE.md
 .claude/
+
+# Source bundle for scripts/build-spartan.py
+src/mii3d/local/

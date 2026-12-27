@@ -2,7 +2,8 @@ import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { animate, motion, useMotionValue } from 'framer-motion'
 import useAliveMii from '../hooks/useAliveMii'
 import { CERTIFICATIONS, EXPERIENCE } from '../data/resume'
-import { CHATTER as CHANNEL_LINES, OPENERS } from '../data/miiLines'
+import { CHATTER as CHANNEL_LINES, OPENERS, SPARTAN } from '../data/miiLines'
+import { rollSpartan } from '../mii3d/spartan'
 import MiiView from './MiiView'
 import styles from './MenuMii.module.css'
 
@@ -71,6 +72,7 @@ function floorY(channelOpen) {
 
 // `ref.cue(name)` lets App trigger a reaction from the event handler that caused it.
 export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismiss, ref }) {
+  const [spartan] = useState(rollSpartan) // model url when it's the Spartan's turn, else null
   const [walkYaw, setWalkYaw] = useState(null)
   const walking = useRef(false)
   const [line, setLine] = useState(null)
@@ -208,7 +210,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
   // Each channel gets its own greeting just after the generic "Ooh!", and banners can ask him
   // to comment on what they loaded (`mii:react`).
   useEffect(() => {
-    const o = OPENERS[channelId]
+    const o = spartan && channelId === 'mii-channel' ? SPARTAN.miiChannel : OPENERS[channelId]
     if (!o) return undefined
     const t = setTimeout(() => { if (!touring.current && Date.now() - lastReact.current > 1500) { mii.act(o.act); say(o.say, 2500) } }, 1100)
     return () => clearTimeout(t)
@@ -230,8 +232,8 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
     const chat = () => {
       t = setTimeout(() => {
         if (!dragging.current && !touring.current) {
-          const pool = [...CHATTER, ...FACTS, ...(channelOpen ? [...CHANNEL_CHATTER, ...(CHANNEL_LINES[channelId] ?? [])] : MENU_CHATTER)]
-          if (mii.asleep) say('Zzz...', 4000)
+          const pool = [...(spartan ? SPARTAN.chatter : CHATTER), ...FACTS, ...(channelOpen ? [...CHANNEL_CHATTER, ...(CHANNEL_LINES[channelId] ?? [])] : MENU_CHATTER)]
+          if (mii.asleep) say(spartan ? SPARTAN.asleep : 'Zzz...', 4000)
           else say(pool[Math.floor(Math.random() * pool.length)], 3500)
         }
         chat()
@@ -449,7 +451,8 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
             return
           }
           mii.act(pick(POKE_ACTS))
-          say(POKES[pokes.current % POKES.length], 2000)
+          const lines = spartan ? SPARTAN.pokes : POKES
+          say(lines[pokes.current % lines.length], 2000)
         }}
       >
         <button className={styles.dismiss} aria-label="Send the Mii away" title="Send the Mii away"
@@ -460,7 +463,7 @@ export default function MenuMii({ channelOpen, channelId, darkMode, sfx, onDismi
             {choices.map(c => <button key={c.label} className={styles.choice} onClick={() => c.run()}>{c.label}</button>)}
           </div>
         )}
-        <MiiView mii={mii} dark={darkMode} onReady={drawn.done} getSpeed={getSpeed} className={styles.mii} />
+        <MiiView mii={mii} spartan={spartan} dark={darkMode} onReady={drawn.done} getSpeed={getSpeed} className={styles.mii} />
       </motion.div>
     </div>
   )
