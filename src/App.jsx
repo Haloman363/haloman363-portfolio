@@ -235,6 +235,36 @@ export default function App() {
         cta="Open website ↗"
       />
     )
+    if (channelId === 'service-record') return (
+      <ArtifactBanner
+        title="Halo Service Record"
+        sub="Your Halo career on one printable poster, filled in by your own AI agent"
+        href="https://servicerecord.haloman.meme"
+        bg="#0f1c2b"
+        accent="#6fc3ff"
+        cta="Open website ↗"
+      />
+    )
+    if (channelId === 'wallshelf') return (
+      <ArtifactBanner
+        title="Wallshelf"
+        sub="Sorts your wallpapers by screen shape and resolution, on Linux, Windows or in the browser"
+        href="https://wallshelf.haloman.meme"
+        bg="#2a1620"
+        accent="#ff6f86"
+        cta="Open website ↗"
+      />
+    )
+    if (channelId === 'navi') return (
+      <ArtifactBanner
+        title="Navi"
+        sub="Point the way on a friend’s screen while you watch over Moonlight (early preview)"
+        href="https://haloman363.github.io/navi/"
+        bg="#123a2c"
+        accent="#f2cf63"
+        cta="Open website ↗"
+      />
+    )
     return null
   }
 

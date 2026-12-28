@@ -17,6 +17,9 @@ export const OPENERS = {
   voidside: { say: 'Lights down!', act: 'lookAround' },
   'linux-tv': { say: 'What\'s on?', act: 'wave' },
   mixdial: { say: 'Turn it up!', act: 'clap' },
+  'service-record': { say: 'Finish the fight!', act: 'cheer' },
+  wallshelf: { say: 'So tidy!', act: 'clap' },
+  navi: { say: 'Hey! Listen!', act: 'wave' },
   'photo-channel': { say: 'Say cheese!', act: 'cheer' },
 }
 
