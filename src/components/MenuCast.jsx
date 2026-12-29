@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
 import MenuMii from './MenuMii'
 import useIsPhone from '../hooks/useIsPhone'
 import { SKITS } from '../data/skits'
@@ -72,9 +73,9 @@ export default function MenuCast({ ref, ...props }) {
   }))
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {duo && <MenuMii key="pal" ref={pal} {...props} sidekick spartan={spartanFirst ? null : SPARTAN_URL} other={lead} />}
       <MenuMii key="lead" ref={lead} {...props} spartan={spartanFirst ? SPARTAN_URL : null} other={pal} />
-    </>
+    </MotionConfig>
   )
 }

@@ -9,7 +9,7 @@ import { ACTS } from '../mii3d/poses'
 // frames used every time are preloaded and the rest load on first use (~0.1s).
 export const YAWS = [-24, -12, 0, 12, 24]
 const SLEEP_AFTER = 30000
-const FALLBACK = `${import.meta.env.BASE_URL}wii/sprites/mii-fullbody.png`
+const FALLBACK = `${import.meta.env.BASE_URL}wii/sprites/mii-fullbody.webp`
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const preloaded = new Set()

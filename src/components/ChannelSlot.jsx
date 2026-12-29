@@ -3,9 +3,9 @@ import styles from './ChannelSlot.module.css'
 
 const TILT_DEG = 6
 
-export default function ChannelSlot({ channel, onSelect, onHover, style }) {
+export default function ChannelSlot({ channel, onSelect, onHover, index }) {
   const faceRef = useRef(null)
-  const [blink, setBlink] = useState(false)
+  const [blink, setBlink] = useState(null) // null: the blink frame isn't needed yet, so don't load it
   const blinkSprite = channel?.blinkSprite
 
   // Idle blink for tiles that ship a blink variant (the Mii). Same loose
@@ -13,8 +13,7 @@ export default function ChannelSlot({ channel, onSelect, onHover, style }) {
   useEffect(() => {
     if (!blinkSprite) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    new Image().src = blinkSprite
-    let wait, open
+    let wait = setTimeout(() => { setBlink(false); schedule() }, 2500), open
     const schedule = () => {
       wait = setTimeout(() => {
         setBlink(true)
@@ -22,12 +21,10 @@ export default function ChannelSlot({ channel, onSelect, onHover, style }) {
         schedule()
       }, 3000 + Math.random() * 3500)
     }
-    schedule()
     return () => { clearTimeout(wait); clearTimeout(open) }
   }, [blinkSprite])
 
-  // `order` doubles as the entrance stagger index (row-major reading order).
-  const slotStyle = { ...style, '--n': style?.order ?? 0 }
+  const slotStyle = { '--n': index } // entrance stagger
 
   if (!channel) {
     return (
@@ -90,9 +87,9 @@ export default function ChannelSlot({ channel, onSelect, onHover, style }) {
       <div className={styles.face} ref={faceRef}>
         {channel.sprite ? (
           <>
-            <img src={channel.sprite} alt="" />
+            <img src={channel.sprite} alt="" loading={index < 12 ? undefined : 'lazy'} />
             {/* Stacked rather than swapped: changing an <img>'s src flashes a blank/broken frame. */}
-            {blinkSprite && <img className={styles.blinkFrame} src={blinkSprite} alt="" style={{ opacity: blink ? 1 : 0 }} />}
+            {blinkSprite && blink !== null && <img className={styles.blinkFrame} src={blinkSprite} alt="" style={{ opacity: blink ? 1 : 0 }} />}
           </>
         ) : (
           <div className={styles.textInner}>

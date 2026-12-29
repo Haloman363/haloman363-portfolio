@@ -1,3 +1,9 @@
+/* Nunito, self-hosted (Latin subset). */
+@font-face { font-family: 'Nunito'; font-weight: 400; font-display: swap; src: url('@fontsource/nunito/files/nunito-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap; src: url('@fontsource/nunito/files/nunito-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 700; font-display: swap; src: url('@fontsource/nunito/files/nunito-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; font-display: swap; src: url('@fontsource/nunito/files/nunito-latin-800-normal.woff2') format('woff2'); }
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;

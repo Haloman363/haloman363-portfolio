@@ -78,7 +78,7 @@ export default function WiiBackground({ darkMode }) {
 
   return (
     <>
-      <div className={`${styles.bg} ${darkMode ? styles.bgHidden : ''}`} aria-hidden="true" />
+      <div className={styles.bg} aria-hidden="true" />
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
     </>
   )

@@ -66,3 +66,14 @@ This is a personal, fan-made project. It is not affiliated with, endorsed by or 
 - Halo, the Spartan armor designs and related assets are the property of Microsoft. The menu Spartan (`public/wii/models/spartan.glb`) was assembled from model files served by [Halo Archive](https://haloarchive.com), then merged, recolored, compressed and animated with this site's own poses.
 
 They are used here as a transformative fan work, and no ownership of them is claimed. Rights holders who want something removed can open an issue on this repository.
+
+## Load speed
+
+- `npm run build` prerenders the menu into `dist/index.html` with its CSS inlined (`scripts/prerender.mjs`), so the first response already shows the menu. Channels, framer-motion and the 3D characters load afterwards, when the page is idle.
+- Anything rendered on the menu must give the same markup on the server and on the first client render. Saved choices are applied by the small inline script in `scripts/prerender.mjs`.
+- `node scripts/perf.mjs` measures a build on throttled 4G and fails if the menu needs more than 40 KB to show.
+- Compress every `.glb` before committing it (Mii faces use `--texture-size 512`):
+
+```
+npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 256 --simplify false --flatten false --join false --instance false --palette false
+```

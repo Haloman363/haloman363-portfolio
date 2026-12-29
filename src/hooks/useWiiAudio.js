@@ -46,8 +46,8 @@ export function useWiiAudio() {
     bgm.loop = true
     bgm.volume = MUSIC_VOLUME
     bgmRef.current = bgm
-    // The Mii Channel theme is ~3.5 MB, so only fetch it when it's actually needed.
-    const mii = new Audio(`${base}wii/audio/mii-channel-theme.mp3`)
+    // The Mii Channel theme is ~1.8 MB, so only fetch it when it's actually needed.
+    const mii = new Audio(`${base}wii/audio/mii-channel-theme.m4a`)
     mii.loop = true
     mii.preload = 'none'
     mii.volume = 0

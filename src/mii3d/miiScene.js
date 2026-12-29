@@ -3,6 +3,7 @@ import {
   Euler, Quaternion, Scene, Vector3, WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { miiGLB } from '../data/mii'
 import { POSES } from './poses'
@@ -30,7 +31,7 @@ const MAX_CADENCE = 18 // rad/s; beyond this he just covers more ground per step
 const SPARTAN_CLIPS = { crossArms: 'crossArms', guard: 'guard', cheer: 'cheer', teabag: 'crouch' } // act -> clip
 const FRAME = { top: 25.5, bottom: -0.5 } // world y range kept in view
 
-const loader = new GLTFLoader()
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const heads = new Map() // expression -> Promise<Group>
 function loadHead(expression) {
   if (!heads.has(expression)) {

@@ -2,13 +2,14 @@
 // have broken before (clipped tiles on short tablets, horizontal overflow on phones).
 //
 //   npm run build && npx vite preview --port 4173 &   # then:
-//   npm run test:smoke                                # SMOKE_URL overrides http://localhost:4173
+//   npm run test:smoke [desktop|tablet|phone]         # all parts by default; SMOKE_URL overrides http://localhost:4173
 //
 // External services are blocked so the run is hermetic; the site is expected to degrade
 // gracefully without them (Forecast shows a random spot, News its empty state, ...).
 import { chromium } from 'playwright'
 
 const URL = process.env.SMOKE_URL ?? 'http://localhost:4173/'
+const wants = (part) => !process.argv[2] || process.argv[2] === part
 const failures = []
 const fail = (msg) => { failures.push(msg); console.error(`  FAIL  ${msg}`) }
 const pass = (msg) => console.log(`  ok    ${msg}`)
@@ -33,13 +34,15 @@ async function newPage(viewport, { touch = false } = {}) {
 const tilesIn = (page) => page.locator('[data-channel-tile]')
 
 // ---------------------------------------------------------------- desktop: every channel opens
-console.log('Desktop 1280x800')
-{
-  const { page, context, errors } = await newPage({ width: 1280, height: 800 })
-  const pageDots = await page.getByRole('tab').count()
-  const pages = Math.max(1, pageDots)
+if (wants('desktop')) {
+  console.log('Desktop 1280x800')
+  const probe = await newPage({ width: 1280, height: 800 })
+  const pageDots = await probe.page.getByRole('tab').count()
+  await probe.context.close()
   let opened = 0
-  for (let p = 0; p < pages; p++) {
+  // Each menu page gets its own tab and they run side by side.
+  await Promise.all(Array.from({ length: Math.max(1, pageDots) }, async (_, p) => {
+    const { page, context, errors } = await newPage({ width: 1280, height: 800 })
     if (pageDots) await page.getByLabel(`Go to page ${p + 1}`).click()
     await page.waitForTimeout(400)
     const labels = await tilesIn(page).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
@@ -59,30 +62,30 @@ console.log('Desktop 1280x800')
       await page.keyboard.press('Escape')
       await page.locator('[class*="viewport"]').first().waitFor({ state: 'detached', timeout: 5000 }).catch(() => fail(`${label}: Escape did not close it`))
     }
-  }
+    check(errors.length === 0, `menu page ${p + 1}: no uncaught page errors${errors.length ? ': ' + errors[0] : ''}`)
+    await context.close()
+  }))
   check(opened >= 10, `opened ${opened} channels without errors`)
-  check(errors.length === 0, `no uncaught page errors${errors.length ? ': ' + errors[0] : ''}`)
-  await context.close()
 }
 
 // ---------------------------------------------------------------- tablets: tiles must fit above the footer
-for (const [w, h] of [[820, 1180], [768, 1024], [1000, 700], [900, 600]]) {
-  console.log(`Tablet ${w}x${h}`)
+if (wants('tablet')) await Promise.all([[820, 1180], [768, 1024], [1000, 700], [900, 600]].map(async ([w, h]) => {
+  const at = `Tablet ${w}x${h}:`
   const { page, context, errors } = await newPage({ width: w, height: h }, { touch: true })
   const m = await page.evaluate(() => {
     const tiles = [...document.querySelectorAll('[data-channel-tile]')].map((t) => t.getBoundingClientRect())
     const footer = document.querySelector('[class*="bottomSection"]').getBoundingClientRect()
     return { count: tiles.length, lowest: Math.max(...tiles.map((t) => t.bottom)), highest: Math.min(...tiles.map((t) => t.top)), footerTop: footer.top, rightmost: Math.max(...tiles.map((t) => t.right)) }
   })
-  check(m.lowest <= m.footerTop + 1, `all ${m.count} tiles sit above the footer (lowest ${Math.round(m.lowest)} <= footer ${Math.round(m.footerTop)})`)
-  check(m.rightmost <= w + 1 && m.highest >= 0, 'tiles are inside the screen')
-  check(errors.length === 0, 'no uncaught page errors')
+  check(m.lowest <= m.footerTop + 1, `${at} all ${m.count} tiles sit above the footer (lowest ${Math.round(m.lowest)} <= footer ${Math.round(m.footerTop)})`)
+  check(m.rightmost <= w + 1 && m.highest >= 0, `${at} tiles are inside the screen`)
+  check(errors.length === 0, `${at} no uncaught page errors`)
   await context.close()
-}
+}))
 
 // ---------------------------------------------------------------- phone: no sideways scrolling
-console.log('Phone 390x844')
-{
+if (wants('phone')) {
+  console.log('Phone 390x844')
   const { page, context, errors } = await newPage({ width: 390, height: 844 }, { touch: true })
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   check(overflow <= 0, `no horizontal overflow (${overflow}px)`)

@@ -27,7 +27,7 @@ export default function DesktopHint() {
   }
 
   return (
-    <div className={styles.hint} role="status">
+    <div className={styles.hint} role="status" data-desktop-hint>
       <span className={styles.text}>
         Best viewed on a desktop. Check it out there for the full Wii experience!
       </span>

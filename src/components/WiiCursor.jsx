@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import styles from './WiiCursor.module.css'
 
 // Hotspot (pointer tip) as a fraction of the cursor image's rendered size —
-// matches the tip position within cursor.png regardless of clamp()'d size.
+// matches the tip position within cursor.webp regardless of clamp()'d size.
 const HOTSPOT_X = 20 / 65
 const HOTSPOT_Y = 8 / 91
 
@@ -64,7 +64,7 @@ export default function WiiCursor() {
 
   return (
     <div ref={elRef} className={styles.cursor} style={{ transform: 'translate(-200px, -200px)' }}>
-      <img ref={imgRef} src={`${import.meta.env.BASE_URL}wii/sprites/cursor.png`} alt="" aria-hidden="true" />
+      <img ref={imgRef} src={`${import.meta.env.BASE_URL}wii/sprites/cursor.webp`} alt="" aria-hidden="true" />
     </div>
   )
 }

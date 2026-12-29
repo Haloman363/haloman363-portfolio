@@ -6,6 +6,7 @@
 Colours are hex armour colours (e.g. '#7a1f1f'), baked into the textures through the pieces'
 colour masks (red = primary, green = secondary). Needs ImageMagick. The meshes
 are Halo assets, see the disclaimer in README.md; the source bundle stays out of git.
+Afterwards compress the result (1.1 MB -> 360 KB) with the gltf-transform command in README.md.
 """
 import base64, json, re, struct, subprocess, sys, tempfile
 from pathlib import Path

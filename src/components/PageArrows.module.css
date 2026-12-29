@@ -64,5 +64,5 @@
 }
 
 @media only screen and (max-width: 639px) {
-  .arrow { top: 40%; }
+  .arrow { display: none; } /* phones have no pages */
 }

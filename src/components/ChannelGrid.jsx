@@ -3,12 +3,7 @@ import ChannelSlot from './ChannelSlot'
 import { NAMED_CHANNELS, SLOTS_PER_PAGE } from '../data/channels'
 import styles from './ChannelGrid.module.css'
 
-const COLS = 4
-const ROWS = 3
-
-// Slots are stored in row-major reading order (left to right, top to bottom),
-// with blanks pushed to the end. Desktop's column layout is derived from this
-// at render time; tablet/phone consume it directly since they flow row-major too.
+// Slots are in reading order (left to right, top to bottom), with blanks pushed to the end.
 function buildSlots(namedChannels) {
   const named = [...namedChannels].sort((a, b) => a.slot - b.slot)
   const pages = []
@@ -58,37 +53,14 @@ export default function ChannelGrid({ onSelect, onHover, page, singleList, onSlo
     onSlotsReady(flat)
   }, [slots, onSlotsReady])
 
-  const currentSlots = slots[page]
-  // currentSlots is row-major (reading order); regroup into column-major for
-  // desktop's flex-column layout, where each .col renders top-to-bottom. Each
-  // slot also carries its row-major index as a CSS `order`, so the tablet
-  // breakpoint (which flattens .col via display:contents and grid auto-flow)
-  // still reads left-to-right, top-to-bottom regardless of DOM order.
   // Phone: every channel in one column, no pages and no empty placeholders.
-  const cols = singleList
-    ? [NAMED_CHANNELS.slice().sort((a, b) => a.slot - b.slot).map((channel, order) => ({ channel, order }))]
-    : Array.from({ length: COLS }, (_, ci) =>
-        Array.from({ length: ROWS }, (_, ri) => {
-          const rowMajorIndex = ri * COLS + ci
-          return { channel: currentSlots[rowMajorIndex], order: rowMajorIndex }
-        })
-      )
+  const shown = singleList ? slots.flat().filter(Boolean) : slots[page]
 
   return (
     <div className={styles.topSection} onKeyDown={handleArrowNav} inert={inert}>
       <div className={styles.channels}>
-        {cols.map((col, ci) => (
-          <div key={ci} className={`${styles.col} ${ci === 0 ? styles.first : ''}`}>
-            {col.map(({ channel, order }, ri) => (
-              <ChannelSlot
-                key={channel?.id ?? `empty-${page}-${ci}-${ri}`}
-                channel={channel}
-                onSelect={onSelect}
-                onHover={onHover}
-                style={{ order }}
-              />
-            ))}
-          </div>
+        {shown.map((channel, i) => (
+          <ChannelSlot key={channel?.id ?? `empty-${page}-${i}`} channel={channel} onSelect={onSelect} onHover={onHover} index={i} />
         ))}
       </div>
     </div>

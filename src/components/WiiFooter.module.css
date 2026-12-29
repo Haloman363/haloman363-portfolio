@@ -13,8 +13,7 @@
   background: linear-gradient(#060c2e, #0c112a);
 }
 
-/* The bar is one SVG path rebuilt in pixels whenever the footer resizes (see FooterBar), so the
-   curve ends are always the same size in --u units and the joins can never drift apart. */
+/* The bar is two mirrored SVG halves (see BarHalf) that overlap by 1px in the middle. */
 .bottomTitle {
   --bar-fill: #ececec;
   --bar-line: #4cb8e4;
@@ -32,18 +31,24 @@
 
 .bar {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  width: calc(50% + 0.5px);
   height: 100%;
   display: block;
+  /* clip at the middle only; the line may poke out above, below and at the screen edge */
   overflow: visible;
+  clip-path: inset(-10px 0 -10px -10px);
 }
+
+.barLeft { left: 0; }
+.barRight { right: 0; transform: scaleX(-1); }
 
 .waveFill { fill: var(--bar-fill); }
 .waveLine {
   fill: none;
   stroke: var(--bar-line);
   stroke-width: var(--sw);
+  vector-effect: non-scaling-stroke;
 }
 
 .bottomTitleText {
@@ -309,4 +314,9 @@
     min-width: 140px;
     font-size: 13px;
   }
+}
+
+/* Phones list every channel at once, so there are no pages. */
+@media only screen and (max-width: 639px) {
+  .pageDots { display: none; }
 }

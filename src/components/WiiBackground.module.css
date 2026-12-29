@@ -12,7 +12,7 @@
   transition: opacity 0.6s ease;
 }
 
-.bgHidden {
+:global(.dark) .bg {
   opacity: 0;
 }
 
