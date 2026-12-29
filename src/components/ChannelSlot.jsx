@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { warmApp } from '../data/apps'
 import styles from './ChannelSlot.module.css'
 
 const TILT_DEG = 6
@@ -46,6 +47,7 @@ export default function ChannelSlot({ channel, onSelect, onHover, index }) {
 
   function handleMouseEnter(e) {
     onHover?.(e.currentTarget)
+    warmApp(channel.id, 80) // not for tiles the pointer only crosses
   }
 
   // Tilt toward the pointer. Written straight to CSS vars so mousemove doesn't
@@ -73,6 +75,8 @@ export default function ChannelSlot({ channel, onSelect, onHover, index }) {
       onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onFocus={() => warmApp(channel.id, 80)}
+      onPointerDown={() => warmApp(channel.id)}
       role="button"
       data-channel-tile
       tabIndex={0}

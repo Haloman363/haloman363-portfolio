@@ -22,7 +22,6 @@ export default function ArtifactBanner({ title, sub, href, bg, accent, titleFont
         src={href}
         title={title}
         allow="camera; autoplay; fullscreen"
-        loading="lazy"
         onMouseEnter={() => document.body.setAttribute('data-embed-hover', '')}
         onMouseLeave={() => document.body.removeAttribute('data-embed-hover')}
       />
